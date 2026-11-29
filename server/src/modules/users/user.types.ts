@@ -1,16 +1,11 @@
 export interface User {
 	id: number
-	name: string
-	email: string
+	firstName: string
+	lastName: string
 	createdAt: Date
-	updatedAt: Date
 }
 
 export interface CreateUserInput {
-	name: string
-	email: string
-}
-
-export interface UserRepository {
-	create(input: CreateUserInput): Promise<User>
+	firstName: string
+	lastName: string
 }
