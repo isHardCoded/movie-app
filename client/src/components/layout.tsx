@@ -1,12 +1,5 @@
-import { Outlet } from 'react-router-dom'
-import {
-	Home,
-	Clapperboard,
-	Heart,
-	Settings,
-	Search,
-	Bell,
-} from 'lucide-react'
+import { Link, Outlet } from 'react-router-dom'
+import { Home, Clapperboard, Heart, Settings, Search, Bell } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Separator } from '@/components/ui/separator'
@@ -71,7 +64,6 @@ export function Layout() {
 			<div className='flex min-h-svh flex-1 flex-col md:pl-60'>
 				{/* Шапка */}
 				<header className='sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur'>
-
 					{/* Поиск */}
 					<div className='relative ml-2 hidden flex-1 sm:block'>
 						<Search className='absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
@@ -87,11 +79,13 @@ export function Layout() {
 							<Bell className='size-4' />
 							<span className='sr-only'>Уведомления</span>
 						</Button>
-						<Button variant='ghost' size='icon' className='rounded-full'>
-							<Avatar className='size-8'>
-								<AvatarFallback>ИИ</AvatarFallback>
-							</Avatar>
-						</Button>
+						<Link to={`/profile/6650`}>
+							<Button variant='ghost' size='icon' className='rounded-full'>
+								<Avatar className='size-8'>
+									<AvatarFallback>ИИ</AvatarFallback>
+								</Avatar>
+							</Button>
+						</Link>
 					</div>
 				</header>
 

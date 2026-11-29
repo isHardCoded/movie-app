@@ -25,19 +25,22 @@ const movieRepository = new MovieRepository({
 const movieService = new MovieService(movieRepository)
 const movieController = new MovieController(movieService)
 
-const userRepository = new UserRepository()
+const userRepository = new UserRepository({
+	url: env.databaseApiUrl,
+	timeoutMs: env.databaseApiTimeoutsMs,
+})
+
 const userService = new UserService(userRepository)
 const userController = new UserController(userService)
 
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok' })
+	res.json({ status: 'ok' })
 })
 
 app.use('/api/movies', createMovieRouter(movieController))
-
 app.use('/api/users', createUserRouter(userController))
 
-app.use((_req,_res, next) => {
+app.use((_req, _res, next) => {
 	next(new AppError(404, ERROR_CODES.ROUTE_NOT_FOUND))
 })
 

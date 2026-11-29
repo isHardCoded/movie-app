@@ -9,11 +9,14 @@ function requireEnv(name: string): string {
 }
 
 const moviesApiUrl = requireEnv('KINOPOISK_URL')
+const databaseApiUrl = requireEnv('DATABASE_API_URL')
 new URL(moviesApiUrl)
+new URL(databaseApiUrl)
 
 export const env = {
 	moviesApiUrl,
+	databaseApiUrl,
 	moviesApiKey: requireEnv('KINOPOISK_API_KEY'),
 	moviesApiTimeoutMs: 8_000,
-	databaseUrl: requireEnv('DATABASE_URL'),
+	databaseApiTimeoutsMs: 8_000,
 }
