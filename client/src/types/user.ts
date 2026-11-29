@@ -1,5 +1,5 @@
 export type UserResponse = {
-	id: number
+    id: number
 	name: string
 	email: string
 	createdAt: Date
