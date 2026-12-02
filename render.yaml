@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: movie-app
+    runtime: node
+    plan: free
+    buildCommand: npm ci --prefix client && npm run build --prefix client && npm ci --prefix server && npm run typecheck --prefix server
+    startCommand: npm run db:migrate --prefix server && npm start --prefix server
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: MIGRATION_DATABASE_URL
+        sync: false
+      - key: KINOPOISK_URL
+        sync: false
+      - key: KINOPOISK_API_KEY
+        sync: false

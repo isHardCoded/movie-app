@@ -9,14 +9,16 @@ function requireEnv(name: string): string {
 }
 
 const moviesApiUrl = requireEnv('KINOPOISK_URL')
-const databaseApiUrl = requireEnv('DATABASE_API_URL')
+const databaseUrl = requireEnv('DATABASE_URL')
 new URL(moviesApiUrl)
-new URL(databaseApiUrl)
+const parsedDatabaseUrl = new URL(databaseUrl)
+if (!['postgres:', 'postgresql:'].includes(parsedDatabaseUrl.protocol)) {
+	throw new Error('DATABASE_URL должен быть адресом PostgreSQL')
+}
 
 export const env = {
 	moviesApiUrl,
-	databaseApiUrl,
+	databaseUrl,
 	moviesApiKey: requireEnv('KINOPOISK_API_KEY'),
 	moviesApiTimeoutMs: 8_000,
-	databaseApiTimeoutsMs: 8_000,
 }

@@ -11,6 +11,9 @@ import { createUserRouter } from './modules/users/user.routes'
 import { UserController } from './modules/users/user.controller'
 import { UserService } from './modules/users/user.service'
 import { UserRepository } from './modules/users/user.repository'
+import { pool } from './db/pool'
+import { fileURLToPath } from 'node:url'
+import path from 'node:path'
 
 const app = express()
 
@@ -25,10 +28,7 @@ const movieRepository = new MovieRepository({
 const movieService = new MovieService(movieRepository)
 const movieController = new MovieController(movieService)
 
-const userRepository = new UserRepository({
-	url: env.databaseApiUrl,
-	timeoutMs: env.databaseApiTimeoutsMs,
-})
+const userRepository = new UserRepository(pool)
 
 const userService = new UserService(userRepository)
 const userController = new UserController(userService)
@@ -39,6 +39,15 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/movies', createMovieRouter(movieController))
 app.use('/api/users', createUserRouter(userController))
+app.use('/api', (_req, _res, next) => {
+	next(new AppError(404, ERROR_CODES.ROUTE_NOT_FOUND))
+})
+
+const clientDist = fileURLToPath(new URL('../../client/dist/', import.meta.url))
+app.use(express.static(clientDist))
+app.get('/{*path}', (_req, res) => {
+	res.sendFile(path.join(clientDist, 'index.html'))
+})
 
 app.use((_req, _res, next) => {
 	next(new AppError(404, ERROR_CODES.ROUTE_NOT_FOUND))

@@ -1,90 +1,47 @@
+import type { Pool } from 'pg'
 import { ERROR_CODES } from '../../constants/errors'
 import { AppError } from '../../errors/AppError'
 import { UserSource } from './user-source'
 import { User } from './user.types'
 
-type UsersApiConfig = {
-	url: string
-	timeoutMs: number
+type UserRow = {
+	id: number
+	first_name: string
+	last_name: string
+	created_at: Date
 }
 
 export class UserRepository implements UserSource {
-	constructor(private readonly config: UsersApiConfig) {}
+	constructor(private readonly pool: Pool) {}
 
 	async getUsers(): Promise<User[]> {
-		const url = new URL(this.config.url)
-
-		const signal = AbortSignal.timeout(this.config.timeoutMs)
-
-		try {
-			const response = await fetch(`${url}/users`, {
-				method: 'GET',
-				signal,
-			})
-
-			if (!response.ok) {
-				throw new AppError(
-					502,
-					ERROR_CODES.USERS_API_ERROR,
-					new Error(`Users API returned HTTP ${response.status}`),
-				)
-			}
-
-			const data: User[] = await response.json()
-			return data
-		} catch (error: unknown) {
-			if (error instanceof AppError) {
-				throw error
-			}
-
-			if (signal.aborted) {
-				throw new AppError(504, ERROR_CODES.USERS_API_TIMEOUT, error)
-			}
-			console.log(error)
-			throw new AppError(502, ERROR_CODES.USERS_API_ERROR, error)
-		}
+		const result = await this.pool.query<UserRow>(
+			'SELECT id, first_name, last_name, created_at FROM users ORDER BY id',
+		)
+		return result.rows.map(this.toUser)
 	}
 
 	async getUser(id: number): Promise<User> {
-		const url = new URL(this.config.url)
+		if (!Number.isSafeInteger(id) || id < 1) {
+			throw new AppError(404, ERROR_CODES.USER_NOT_FOUND)
+		}
+		const result = await this.pool.query<UserRow>(
+			'SELECT id, first_name, last_name, created_at FROM users WHERE id = $1',
+			[id],
+		)
+		const row = result.rows[0]
+		if (!row) {
+			throw new AppError(404, ERROR_CODES.USER_NOT_FOUND)
+		}
+		return this.toUser(row)
+	}
 
-		const signal = AbortSignal.timeout(this.config.timeoutMs)
-
-		try {
-			const response = await fetch(`${url}/users/${id}`, {
-				method: 'GET',
-				signal,
-			})
-
-			if (response.status === 404) {
-				throw new AppError(
-					404,
-					ERROR_CODES.USER_NOT_FOUND,
-					new Error(`Users API returned HTTP ${response.status}`),
-				)
-			}
-
-			if (!response.ok) {
-				throw new AppError(
-					502,
-					ERROR_CODES.USERS_API_ERROR,
-					new Error(`Users API returned HTTP ${response.status}`),
-				)
-			}
-
-			const data: User = await response.json()
-
-			return data
-		} catch (error: unknown) {
-			if (error instanceof AppError) {
-				throw error
-			}
-
-			if (signal.aborted) {
-				throw new AppError(504, ERROR_CODES.USERS_API_TIMEOUT, error)
-			}
-
-			throw new AppError(502, ERROR_CODES.USERS_API_ERROR, error)
+	private toUser(row: UserRow): User {
+		return {
+			id: row.id,
+			firstName: row.first_name,
+			lastName: row.last_name,
+			createdAt: row.created_at,
 		}
 	}
 }
